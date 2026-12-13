@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller 6.3 • Reconozco lo que me limita | Angélica Oñoro</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --marfil: #FAF7F0;
+      --marfil-suave: #FFFDF9;
+      --azul-marino: #13294B;
+      --azul-cielo: #5BA4CF;
+      --azul-cielo-claro: #EBF5FB;
+      --dorado-miel: #F5B82E;
+      --dorado-brillo: #FFD666;
+      --coral-amanecer: #F27D63;
+      --texto-oscuro: #1B2A47;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(145deg, #F5EFE2 0%, #FAF7F0 45%, #EBF5FB 100%);
+      color: var(--texto-oscuro);
+      padding: 20px 14px 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .barra-control, .contenedor-taller {
+      width: 100%; max-width: 840px; border-radius: 26px;
+      box-shadow: 0 14px 36px rgba(19, 41, 75, 0.12);
+    }
+    .barra-control {
+      background: var(--marfil-suave); border: 2px solid var(--dorado-miel);
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .fila-voces { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-bottom: 10px; }
+    .grupo-selectores, .botones-audio { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    select.selector-voz {
+      background: var(--marfil); border: 1.5px solid var(--azul-cielo); color: var(--azul-marino);
+      font-weight: 600; font-size: 0.82rem; padding: 6px 10px; border-radius: 10px;
+    }
+    .btn-audio { border: none; border-radius: 50px; padding: 7px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .btn-escuchar-todo { background: var(--azul-marino); color: #FFF; }
+    .btn-detener { background: var(--coral-amanecer); color: #FFF; }
+    .progreso-texto { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--azul-marino); margin-bottom: 5px; }
+    .progreso-pista { width: 100%; height: 10px; background: #EAE3D2; border-radius: 99px; overflow: hidden; }
+    .progreso-relleno { height: 100%; width: 0%; background: linear-gradient(90deg, var(--azul-cielo), var(--dorado-miel), var(--coral-amanecer)); transition: width 0.45s ease; }
+
+    .contenedor-taller {
+      background: var(--marfil); border: 4px solid var(--azul-marino);
+      padding: 32px 24px 40px;
+      box-shadow: 0 16px 40px rgba(19, 41, 75, 0.14), inset 0 0 0 3px rgba(245, 184, 46, 0.3);
+    }
+    .encabezado-taller { text-align: center; margin-bottom: 22px; }
+    .etiqueta-capitulo {
+      display: inline-block; background: linear-gradient(135deg, var(--dorado-miel), var(--dorado-brillo));
+      color: var(--azul-marino); font-size: 0.78rem; font-weight: 800; padding: 6px 18px;
+      border-radius: 50px; margin-bottom: 10px;
+    }
+    .titulo-taller {
+      font-family: 'Cinzel', serif; font-size: clamp(1.7rem, 4.5vw, 2.55rem);
+      color: var(--azul-marino); margin-bottom: 8px;
+      text-shadow: 0 2px 12px rgba(245, 184, 46, 0.45);
+    }
+    .subtitulo-frase {
+      font-size: 0.96rem; font-weight: 700; color: var(--coral-amanecer);
+      margin-bottom: 12px;
+    }
+    .caja-objetivo {
+      background: var(--marfil-suave); border: 1.5px solid var(--dorado-miel);
+      border-radius: 16px; padding: 14px 18px; max-width: 700px; margin: 0 auto 12px;
+      font-size: 0.94rem; line-height: 1.55;
+    }
+
+    /* Panel Visual de Transformación Mental */
+    .panel-transformacion {
+      background: linear-gradient(135deg, #13294B 0%, #1F4278 100%);
+      border: 3px solid var(--dorado-miel); border-radius: 22px;
+      padding: 18px 16px; margin-bottom: 24px; text-align: center;
+      box-shadow: 0 10px 26px rgba(19, 41, 75, 0.24);
+    }
+    .titulo-panel { color: var(--dorado-brillo); font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; }
+    .ruta-luz { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+    .esfera-paso {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12); border: 2px solid rgba(91, 164, 207, 0.6);
+      color: #FFF; font-size: 1.35rem; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.4s ease;
+    }
+    .esfera-paso.encendida {
+      background: linear-gradient(135deg, var(--dorado-miel), var(--dorado-brillo));
+      border-color: #FFFFFF; color: var(--azul-marino);
+      box-shadow: 0 0 20px #FFD666, 0 0 32px rgba(245, 184, 46, 0.85);
+      transform: scale(1.15);
+    }
+    .rayo-union { width: 26px; height: 4px; background: rgba(255, 255, 255, 0.22); border-radius: 4px; transition: all 0.4s; }
+    .rayo-union.encendido { background: var(--dorado-brillo); box-shadow: 0 0 12px #FFD666; }
+    .mensaje-panel { color: #FFFDF9; font-size: 0.82rem; font-weight: 600; margin-top: 12px; }
+
+    /* Tarjetas de Preguntas */
+    .tarjeta-pregunta {
+      background: var(--marfil-suave); border: 1.5px solid rgba(19, 41, 75, 0.15);
+      border-left: 6px solid var(--azul-cielo); border-radius: 20px;
+      padding: 18px; margin-bottom: 16px; transition: all 0.35s ease;
+    }
+    .tarjeta-pregunta.completada {
+      border-left-color: var(--dorado-miel);
+      box-shadow: 0 8px 22px rgba(245, 184, 46, 0.22);
+      background: #FFFDF7;
+    }
+    .tarjeta-libertad {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FFF6E0 100%);
+      border: 2px solid var(--dorado-miel);
+      border-left: 6px solid var(--coral-amanecer);
+    }
+    .cabecera-pregunta {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .titulo-pregunta {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1rem; font-weight: 800; color: var(--azul-marino);
+    }
+    .insignia-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--azul-marino); color: var(--dorado-brillo);
+      font-size: 0.9rem; font-weight: 800; flex-shrink: 0;
+    }
+    .btn-mini-voz {
+      background: var(--marfil); border: 1.5px solid var(--dorado-miel); color: var(--azul-marino);
+      border-radius: 50px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-mini-voz:hover { background: var(--dorado-miel); }
+    .textarea-respuesta {
+      width: 100%; min-height: 96px; border: 1.5px solid rgba(19, 41, 75, 0.24);
+      border-radius: 12px; padding: 12px; font-family: inherit; font-size: 0.95rem; line-height: 1.55;
+    }
+    .textarea-respuesta:focus { outline: none; border-color: var(--dorado-miel); box-shadow: 0 0 0 3px rgba(245, 184, 46, 0.24); }
+
+    .datos-autor { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin: 22px 0 20px; }
+    .input-plantilla { width: 100%; height: 44px; border: 2px solid var(--azul-marino); border-radius: 8px; padding: 8px 12px; font-weight: 600; margin-top: 4px; }
+    .acciones-principales, .acciones-secundarias { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 12px; }
+    .btn-accion { border: none; border-radius: 50px; padding: 13px 24px; font-weight: 700; cursor: pointer; color: #FFF; }
+    .btn-correo { background: var(--azul-marino); }
+    .btn-whatsapp { background: linear-gradient(135deg, var(--dorado-miel), #F3AD18); text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    .btn-secundario { background: var(--azul-cielo-claro); border: 1.5px solid var(--azul-cielo); color: var(--azul-marino); border-radius: 50px; padding: 9px 18px; font-weight: 700; cursor: pointer; }
+    .btn-reiniciar { background: #FFF2EF; border-color: var(--coral-amanecer); color: #B84229; }
+    .nota-adjunto { display: none; margin-top: 14px; background: #FFFDF5; border: 2px solid var(--dorado-miel); border-radius: 14px; padding: 13px; text-align: center; font-size: 0.86rem; }
+    .nota-adjunto.visible { display: block; }
+    @media (max-width: 620px) { .datos-autor { grid-template-columns: 1fr; } .btn-accion { width: 100%; } }
+    @media print { .barra-control, .btn-mini-voz, .acciones-principales, .acciones-secundarias, .nota-adjunto { display: none !important; } }
+  </style>
+</head>
+<body>
+
+  <div class="barra-control">
+    <div class="fila-voces">
+      <div class="grupo-selectores">
+        <label for="idiomaVoz" style="font-size:0.78rem; font-weight:700; color:#13294B;">🌐 VOZ:</label>
+        <select id="idiomaVoz" class="selector-voz">
+          <option value="es">Español (Colombia)</option>
+          <option value="en">English</option>
+        </select>
+        <select id="generoVoz" class="selector-voz">
+          <option value="mujer">Mujer</option>
+          <option value="hombre">Hombre</option>
+        </select>
+      </div>
+      <div class="botones-audio">
+        <button type="button" class="btn-audio btn-escuchar-todo" id="btnEscucharTodo">🔊 Escuchar todo</button>
+        <button type="button" class="btn-audio btn-detener" id="btnDetenerVoz">⏹ Detener</button>
+      </div>
+    </div>
+    <div>
+      <div class="progreso-texto">
+        <span>Progreso de tu claridad mental</span>
+        <span id="porcentajeProgreso">0%</span>
+      </div>
+      <div class="progreso-pista">
+        <div class="progreso-relleno" id="barraProgreso"></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="contenedor-taller">
+    <header class="encabezado-taller">
+      <span class="etiqueta-capitulo">✦ Capítulo 6 · Taller 6.3 ✦</span>
+      <h1 class="titulo-taller">RECONOZCO LO QUE ME LIMITA</h1>
+      <div class="subtitulo-frase">Identificar mis pensamientos, creencias y hábitos me ayuda a transformarlos.</div>
+      <div class="caja-objetivo">
+        <strong>✦ Objetivo:</strong> Observar con honestidad los pensamientos, costumbres y creencias que aparecen frente a una dificultad para abrir espacio a nuevas formas de responder.
+      </div>
+      <button type="button" class="btn-mini-voz" id="btnEscucharObjetivo">🔊 Escuchar objetivo</button>
+    </header>
+
+    <section class="panel-transformacion">
+      <div class="titulo-panel" id="tituloPanel">✨ Transformando la limitación en luz: 0 de 4 pasos</div>
+      <div class="ruta-luz">
+        <div class="esfera-paso" id="esfera1" title="1. Pensamiento ante la dificultad">💭</div>
+        <div class="rayo-union" id="rayo1"></div>
+        <div class="esfera-paso" id="esfera2" title="2. Costumbre o reacción">🔄</div>
+        <div class="rayo-union" id="rayo2"></div>
+        <div class="esfera-paso" id="esfera3" title="3. Origen de la creencia">🧭</div>
+        <div class="rayo-union" id="rayo3"></div>
+        <div class="esfera-paso" id="esfera4" title="4. Nueva respuesta libre">☀️</div>
+      </div>
+      <div class="mensaje-panel" id="mensajePanel">Toca una esfera o escribe en cada tarjeta para iluminar tu camino ✨</div>
+    </section>
+
+    <section class="tarjeta-pregunta" id="card1">
+      <div class="cabecera-pregunta">
+        <div class="titulo-pregunta">
+          <span class="insignia-num">1</span>
+          <span>¿Qué pensamiento aparece cuando enfrento una dificultad?</span>
+        </div>
+        <div>
+          <button type="button" class="btn-mini-voz" data-voz="1">🔊 Escuchar</button>
+          <button type="button" class="btn-mini-voz" data-resp="1">🗣️ Mi respuesta</button>
+        </div>
+      </div>
+      <textarea id="resp1" class="textarea-respuesta" placeholder="Escribe aquí esa primera idea o frase interna que suele surgir en momentos difíciles..."></textarea>
+    </section>
+
+    <section class="tarjeta-pregunta" id="card2">
+      <div class="cabecera-pregunta">
+        <div class="titulo-pregunta">
+          <span class="insignia-num">2</span>
+          <span>¿Qué costumbre o reacción repito?</span>
+        </div>
+        <div>
+          <button type="button" class="btn-mini-voz" data-voz="2">🔊 Escuchar</button>
+          <button type="button" class="btn-mini-voz" data-resp="2">🗣️ Mi respuesta</button>
+        </div>
+      </div>
+      <textarea id="resp2" class="textarea-respuesta" placeholder="Describe qué sueles hacer o cómo reaccionas automáticamente ante esa situación..."></textarea>
+    </section>
+
+    <section class="tarjeta-pregunta" id="card3">
+      <div class="cabecera-pregunta">
+        <div class="titulo-pregunta">
+          <span class="insignia-num">3</span>
+          <span>¿De dónde puede venir esa creencia?</span>
+        </div>
+        <div>
+          <button type="button" class="btn-mini-voz" data-voz="3">🔊 Escuchar</button>
+          <button type="button" class="btn-mini-voz" data-resp="3">🗣️ Mi respuesta</button>
+        </div>
+      </div>
+      <textarea id="resp3" class="textarea-respuesta" placeholder="Reflexiona con calma sobre experiencias pasadas, aprendizajes o miedos asociados..."></textarea>
+    </section>
+
+    <section class="tarjeta-pregunta tarjeta-libertad" id="card4">
+      <div class="cabecera-pregunta">
+        <div class="titulo-pregunta">
+          <span class="insignia-num">4</span>
+          <span>¿Qué podría decirme o hacer de otra manera?</span>
+        </div>
+        <div>
+          <button type="button" class="btn-mini-voz" data-voz="4">🔊 Escuchar</button>
+          <button type="button" class="btn-mini-voz" data-resp="4">🗣️ Mi respuesta</button>
+        </div>
+      </div>
+      <textarea id="resp4" class="textarea-respuesta" placeholder="Escribe una respuesta nueva, más compasiva, consciente y libre para ti..."></textarea>
+    </section>
+
+    <div class="datos-autor">
+      <div>
+        <label for="nombreCompleto" style="font-weight:700;">Nombre completo <span style="color:#F27D63;">*</span></label>
+        <input type="text" id="nombreCompleto" class="input-plantilla" placeholder="Escribe tu nombre aquí..." required />
+      </div>
+      <div>
+        <label for="fechaTaller" style="font-weight:700;">Fecha:</label>
+        <input type="date" id="fechaTaller" class="input-plantilla" />
+      </div>
+    </div>
+
+    <div class="acciones-principales">
+      <button type="button" class="btn-accion btn-correo" id="btnEnviarCorreo">📥 1. ENVIAR AL CORREO</button>
+      <button type="button" class="btn-accion btn-whatsapp" id="btnAvisarWhatsapp">📲 2. AVISAR POR WHATSAPP</button>
+    </div>
+
+    <div class="acciones-secundarias">
+      <button type="button" class="btn-secundario" id="btnDescargarPng">🖼️ Descargar tarjeta PNG</button>
+      <button type="button" class="btn-secundario" id="btnImprimirPdf">🖨️ Guardar / Imprimir PDF</button>
+      <button type="button" class="btn-secundario btn-reiniciar" id="btnReiniciar">↺ Reiniciar</button>
+    </div>
+
+    <div class="nota-adjunto" id="notaAdjunto">
+      ✨ <strong>¡Tu tarjeta "Reconozco lo que me limita" se descargó!</strong><br>
+      Cuando se abra WhatsApp o tu correo hacia Angélica, toca el ícono de <strong>adjuntar (📎 o galería)</strong> y selecciona la imagen descargada para enviársela.
+    </div>
+  </main>
+  <script>
+    (function () {
+      const CLAVE = 'angelica_taller_6_3_limita_v1';
+      const CORREO = 'docangelica2411@gmail.com';
+      const WA = '573004219017';
+
+      const nombreEl = document.getElementById('nombreCompleto');
+      const fechaEl = document.getElementById('fechaTaller');
+      const idiomaEl = document.getElementById('idiomaVoz');
+      const generoEl = document.getElementById('generoVoz');
+      const barraEl = document.getElementById('barraProgreso');
+      const porcEl = document.getElementById('porcentajeProgreso');
+      const tituloPanelEl = document.getElementById('tituloPanel');
+      const mensajePanelEl = document.getElementById('mensajePanel');
+      const notaEl = document.getElementById('notaAdjunto');
+
+      function textoPreg(n, en) {
+        if (en) {
+          if (n === 1) return 'Question one. What thought appears when I face a difficulty?';
+          if (n === 2) return 'Question two. What habit or reaction do I repeat?';
+          if (n === 3) return 'Question three. Where might that belief come from?';
+          return 'Question four. What could I say to myself or do differently?';
+        }
+        if (n === 1) return 'Pregunta uno. ¿Qué pensamiento aparece cuando enfrento una dificultad?';
+        if (n === 2) return 'Pregunta dos. ¿Qué costumbre o reacción repito?';
+        if (n === 3) return 'Pregunta tres. ¿De dónde puede venir esa creencia?';
+        return 'Pregunta cuatro. ¿Qué podría decirme o hacer de otra manera?';
+      }
+
+      function hablar(txt) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const voces = window.speechSynthesis.getVoices();
+        const en = idiomaEl.value === 'en';
+        const muj = generoEl.value === 'mujer';
+        const lista = voces.filter(function (v) {
+          return v.lang.toLowerCase().indexOf(en ? 'en' : 'es') === 0;
+        });
+        const pistas = muj
+          ? new Array('salome', 'female', 'mujer', 'paulina', 'monica', 'sabina', 'helena', 'samantha', 'zira', 'google')
+          : new Array('gonzalo', 'male', 'hombre', 'jorge', 'diego', 'juan', 'carlos', 'david', 'mark', 'daniel');
+        const voz = lista.find(function (v) {
+          return pistas.some(function (p) { return v.name.toLowerCase().indexOf(p) !== -1; });
+        }) || lista.at(0);
+
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = en ? 'en-US' : 'es-CO';
+        if (voz) u.voice = voz;
+        u.pitch = muj ? 1.12 : 0.9;
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); };
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        (function (num) {
+          const esf = document.getElementById('esfera' + num);
+          if (esf) {
+            esf.onclick = function () {
+              const card = document.getElementById('card' + num);
+              if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              hablar(textoPreg(num, idiomaEl.value === 'en'));
+            };
+          }
+        })(i);
+      }
+
+      document.getElementById('btnEscucharObjetivo').onclick = function () {
+        hablar(idiomaEl.value === 'en'
+          ? 'Chapter six, Workshop six point three: I recognize what limits me. Identifying my thoughts, beliefs, and habits helps me transform them. Objective: Observe honestly the thoughts, habits, and beliefs that appear when facing a difficulty to open space for new ways of responding.'
+          : 'Capítulo seis, Taller seis punto tres: Reconozco lo que me limita. Identificar mis pensamientos, creencias y hábitos me ayuda a transformarlos. Objetivo: Observar con honestidad los pensamientos, costumbres y creencias que aparecen frente a una dificultad para abrir espacio a nuevas formas de responder.');
+      };
+
+      document.querySelectorAll('[data-voz]').forEach(function (b) {
+        b.onclick = function () { hablar(textoPreg(Number(b.getAttribute('data-voz')), idiomaEl.value === 'en')); };
+      });
+
+      document.querySelectorAll('[data-resp]').forEach(function (b) {
+        b.onclick = function () {
+          const n = b.getAttribute('data-resp');
+          const t = document.getElementById('resp' + n).value.trim();
+          hablar(t || (idiomaEl.value === 'en' ? 'You have not written your answer yet.' : 'Aún no has escrito tu respuesta en esta pregunta.'));
+        };
+      });
+
+      document.getElementById('btnEscucharTodo').onclick = function () {
+        const en = idiomaEl.value === 'en';
+        let todo = en ? 'Workshop six point three: I recognize what limits me. ' : 'Taller seis punto tres: Reconozco lo que me limita. ';
+        for (let i = 1; i <= 4; i++) {
+          todo += textoPreg(i, en) + ' ' + document.getElementById('resp' + i).value.trim() + '. ';
+        }
+        hablar(todo);
+      };
+
+      document.getElementById('btnDetenerVoz').onclick = function () {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      };
+
+      function actualizar() {
+        let luz = 0;
+        const datos = { nombre: nombreEl.value, fecha: fechaEl.value };
+
+        for (let i = 1; i <= 4; i++) {
+          const val = document.getElementById('resp' + i).value;
+          datos['r' + i] = val;
+          const ok = val.trim().length >= 2;
+          const esf = document.getElementById('esfera' + i);
+          const card = document.getElementById('card' + i);
+          if (ok) {
+            luz++;
+            if (esf) esf.classList.add('encendida');
+            if (card) card.classList.add('completada');
+          } else {
+            if (esf) esf.classList.remove('encendida');
+            if (card) card.classList.remove('completada');
+          }
+          if (i <= 3) {
+            const ray = document.getElementById('rayo' + i);
+            if (ray) ray.classList.toggle('encendido', ok);
+          }
+        }
+
+        tituloPanelEl.textContent = '✨ Transformando la limitación en luz: ' + luz + ' de 4 pasos';
+        if (luz === 4) {
+          mensajePanelEl.textContent = '☀️ ¡Sol de Libertad encendido! Has transformado tu mirada con consciencia.';
+        } else if (luz > 0) {
+          mensajePanelEl.textContent = '✨ ¡Muy bien! Sigue iluminando cada paso hacia tu nueva respuesta.';
+        } else {
+          mensajePanelEl.textContent = 'Toca una esfera o escribe en cada tarjeta para iluminar tu camino ✨';
+        }
+
+        let pct = Math.round((luz / 4) * 85);
+        if (nombreEl.value.trim().length >= 3) pct += 15;
+        if (pct > 100) pct = 100;
+
+        barraEl.style.width = pct + '%';
+        porcEl.textContent = pct + '%';
+
+        try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) {}
+      }
+      function pintarLineas(ctx, txt, x, y0, maxW, alt, maxL) {
+        const pals = (txt || '(Sin respuesta)').split(/\s+/);
+        let lin = '', y = y0, c = 0;
+        for (let i = 0; i < pals.length; i++) {
+          const p = lin ? lin + ' ' + pals.at(i) : pals.at(i);
+          if (ctx.measureText(p).width > maxW && lin) {
+            ctx.fillText(lin, x, y); y += alt; c++;
+            if (c >= maxL) break;
+            lin = pals.at(i);
+          } else { lin = p; }
+        }
+        if (lin && c < maxL) ctx.fillText(lin, x, y);
+      }
+
+      function bajarPNG() {
+        const cv = document.createElement('canvas');
+        cv.width = 920; cv.height = 1320;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#FAF7F0'; ctx.fillRect(0, 0, 920, 1320);
+        ctx.strokeStyle = '#13294B'; ctx.lineWidth = 10; ctx.strokeRect(22, 22, 876, 1276);
+        ctx.strokeStyle = '#F5B82E'; ctx.lineWidth = 3; ctx.strokeRect(34, 34, 852, 1252);
+
+        ctx.fillStyle = '#13294B'; ctx.textAlign = 'center';
+        ctx.font = 'bold 20px Arial, sans-serif'; ctx.fillText('CAPÍTULO 6 • TALLER 6.3', 460, 88);
+        ctx.font = 'bold 34px Georgia, serif'; ctx.fillText('RECONOZCO LO QUE ME LIMITA', 460, 134);
+        ctx.fillStyle = '#F27D63'; ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.fillText('Identificar mis pensamientos, creencias y hábitos me ayuda a transformarlos.', 460, 168);
+
+        const tits = new Array(
+          '1. ¿Qué pensamiento aparece cuando enfrento una dificultad?',
+          '2. ¿Qué costumbre o reacción repito?',
+          '3. ¿De dónde puede venir esa creencia?',
+          '4. ☀️ ¿Qué podría decirme o hacer de otra manera?'
+        );
+
+        ctx.textAlign = 'left';
+        let py = 205;
+        for (let i = 1; i <= 4; i++) {
+          const esp = i === 4;
+          const h = 215;
+          ctx.fillStyle = esp ? '#FFF8E6' : '#FFFDF9';
+          ctx.strokeStyle = esp ? '#F27D63' : '#F5B82E';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(60, py, 800, h); ctx.strokeRect(60, py, 800, h);
+          ctx.fillStyle = '#13294B'; ctx.font = 'bold 19px Arial, sans-serif';
+          ctx.fillText(tits.at(i - 1), 80, py + 34);
+          ctx.fillStyle = '#1B2A47'; ctx.font = '18px Arial, sans-serif';
+          pintarLineas(ctx, document.getElementById('resp' + i).value.trim(), 80, py + 68, 755, 27, 4);
+          py += h + 18;
+        }
+
+        ctx.fillStyle = '#13294B'; ctx.font = 'bold 20px Arial, sans-serif';
+        ctx.fillText('Nombre completo: ' + nombreEl.value.trim(), 60, 1175);
+        ctx.fillText('Fecha: ' + fechaEl.value, 60, 1212);
+
+        ctx.textAlign = 'center'; ctx.fillStyle = '#516380'; ctx.font = 'italic 16px Arial, sans-serif';
+        ctx.fillText('Libro Interactivo de Angélica Oñoro • Neuroplasticidad y PNL', 460, 1255);
+
+        const link = document.createElement('a');
+        const nom = (nombreEl.value.trim() || 'Lector').replace(/[^a-z0-9áéíóúñ]+/gi, '_');
+        link.download = 'Taller_6_3_Reconozco_Lo_Que_Me_Limita_' + nom + '.png';
+        link.href = cv.toDataURL('image/png');
+        link.click();
+        notaEl.classList.add('visible');
+      }
+
+      function validar() {
+        if (!nombreEl.value.trim()) { alert('Por favor escribe tu Nombre completo * antes de enviar.'); nombreEl.focus(); return false; }
+        let ok = false;
+        for (let i = 1; i <= 4; i++) { if (document.getElementById('resp' + i).value.trim()) ok = true; }
+        if (!ok) { alert('Por favor responde al menos una pregunta antes de enviar.'); document.getElementById('resp1').focus(); return false; }
+        return true;
+      }
+
+      document.getElementById('btnDescargarPng').onclick = bajarPNG;
+
+      document.getElementById('btnEnviarCorreo').onclick = function () {
+        if (!validar()) return;
+        bajarPNG();
+        const nom = nombreEl.value.trim();
+        const asunto = encodeURIComponent('Taller 6.3 Reconozco lo que me limita - ' + nom);
+        const cuerpo = encodeURIComponent(
+          'Hola Angélica,\n\nTALLER 6.3 • RECONOZCO LO QUE ME LIMITA\n' +
+          '• Nombre: ' + nom + '\n• Fecha: ' + fechaEl.value + '\n\n' +
+          '1. ¿Qué pensamiento aparece cuando enfrento una dificultad?\n' + document.getElementById('resp1').value.trim() + '\n\n' +
+          '2. ¿Qué costumbre o reacción repito?\n' + document.getElementById('resp2').value.trim() + '\n\n' +
+          '3. ¿De dónde puede venir esa creencia?\n' + document.getElementById('resp3').value.trim() + '\n\n' +
+          '4. ¿Qué podría decirme o hacer de otra manera?\n' + document.getElementById('resp4').value.trim()
+        );
+        window.location.href = 'mailto:' + CORREO + '?subject=' + asunto + '&body=' + cuerpo;
+      };
+
+      document.getElementById('btnAvisarWhatsapp').onclick = function () {
+        if (!validar()) return;
+        bajarPNG();
+        const nom = nombreEl.value.trim();
+        const msg = encodeURIComponent(
+          'Hola Angélica ✨, soy *' + nom + '* (' + fechaEl.value + ').\n' +
+          'Completé el *TALLER 6.3 • RECONOZCO LO QUE ME LIMITA*:\n\n' +
+          '*1. Pensamiento ante dificultad:* ' + document.getElementById('resp1').value.trim() + '\n\n' +
+          '*2. Costumbre o reacción:* ' + document.getElementById('resp2').value.trim() + '\n\n' +
+          '*3. Origen de esa creencia:* ' + document.getElementById('resp3').value.trim() + '\n\n' +
+          '*4. ☀️ Nueva forma de responder:* ' + document.getElementById('resp4').value.trim() + '\n\n' +
+          'Te adjunto también mi tarjeta descargada.'
+        );
+        const urlWa = new Array('https:/', 'wa.me', WA).join('/') + '?text=' + msg;
+        window.open(urlWa, '_blank', 'noopener,noreferrer');
+      };
+
+      document.getElementById('btnImprimirPdf').onclick = function () { window.print(); };
+
+      document.getElementById('btnReiniciar').onclick = function () {
+        if (!confirm('¿Reiniciar este taller y borrar respuestas?')) return;
+        for (let i = 1; i <= 4; i++) { document.getElementById('resp' + i).value = ''; }
+        nombreEl.value = '';
+        localStorage.removeItem(CLAVE);
+        notaEl.classList.remove('visible');
+        actualizar();
+      };
+
+      for (let i = 1; i <= 4; i++) { document.getElementById('resp' + i).addEventListener('input', actualizar); }
+      nombreEl.addEventListener('input', actualizar);
+      fechaEl.addEventListener('change', actualizar);
+
+      try {
+        const g = JSON.parse(localStorage.getItem(CLAVE));
+        if (g) {
+          for (let i = 1; i <= 4; i++) { document.getElementById('resp' + i).value = g['r' + i] || ''; }
+          nombreEl.value = g.nombre || '';
+          fechaEl.value = g.fecha || '';
+        }
+        if (!fechaEl.value) { fechaEl.value = new Date().toISOString().split('T').at(0); }
+      } catch (e) {}
+
+      actualizar();
+    })();
+  </script>
+</body>
+</html>
